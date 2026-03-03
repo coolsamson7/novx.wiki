@@ -1,4 +1,4 @@
-# Core 
+# Library scope 
 
 The core library provides basic mechanisms that are used by the other packages:
 - dependency injection
@@ -6,12 +6,12 @@ The core library provides basic mechanisms that are used by the other packages:
 - configuration values
 - tracing
 
-## Dependency Injection
+# Dependency Injection
 
 Dependency is a pattern especially used in large scale applications, in order to increase flexibility, testability and last but mot least the quality and maintainability, by letting a container assemble the different parts of an application - instead or having to write hardwired dependencies - and also taking care of the lifecycle.
 In my mind a must for every non-trivial application, especially since the coding and runtime overhead is minimal.
 
-### Registration
+## Registration
 
 In contrast to frameworks that rely on manual registration, this approach relies completely on annotated classes.
 Let's look at the different possibilities:
@@ -46,7 +46,7 @@ class Foo {
 In this case, the container will construct the objects in the correct order, and call the constructors with the appropriate arguments.
 The container will of course detect cycles, in which case an exception is thrown.
 
-### Factory Methods
+## Factory Methods
 
 Every injectable class can define additional methods, that act as factories for additional instances, by annotating methods with `@create()`.
 
@@ -63,7 +63,7 @@ class Factory {
 The methods can contain any number of injectable arguments.
 The `@create()` accept the same arguments as `@injectable`.
 
-### Lifecycle Methods 
+## Lifecycle Methods 
 
 It is possible to annotate methods with specific annotations to mark them as callbacks which will be called during construction of the instance. The annotations relate to the lifecycle phases which are:
 - `@inject`: methods called after constructor instantiation, that provide additional attributes for construction
@@ -99,7 +99,7 @@ class Foo{
 
 ```
 
-### Parameters
+## Parameters
 
 As already mentioned, a couple of methods - including the constructor - can declare any number parameters that are injectable.
 These are:
@@ -141,7 +141,7 @@ class Test {}
 
 As a default the module name and the `@injectable` module  property is "".
 
-### Environment
+## Environment
 
 The di container - called environment - is constructed, given a module:
 
@@ -154,6 +154,21 @@ Different parameters are possible:
 
 Setting a parent environment means that all of its providers are inherited.
 
+## Instance retrieval
+
+The only method to retrieve objects is
+
+```ts
+ get<T>(type: new(...args: any[]) => T): T
+```
+
+Depending on the scope, it will either create a new instance or return a cached instance! Valid scopes are;
+- `"singleton"` object is created exactly once and cached
+- `"request"` object is recreated on ever `get` call.
+- `"environment"` object is recreated per environment,
+
+If a base class is requested, it will return a concrete class, as long as there is only one registered implementing class.
+Otherwise an exception is thrown.
 
 If an inherited object is requested and created, it will still stay in the defining environment ( the parent in that case ).
 
