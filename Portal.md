@@ -82,6 +82,7 @@ Lets' look at the details
 
 Let's see how to boot an application. First thing we need to do is to setup the di container and add a couple of instances
 inside of the main "module"
+
 ```ts
 @Module({
   id: 'shell',
@@ -144,15 +145,25 @@ export const createEnvironment = async () : Promise<Environment> => {
 ```
 
 The crucial parts are
-- the `DeploymentManager` which is responsible to compute a merged `manifest.json`. Since we are still completely local,
+
+## DeploymentManager
+
+The `DeploymentManager` which is responsible to compute a merged `manifest.json`. Since we are still completely local,
   it will only return the local `manifest.json`
-- A `FeatureRegistry` collects all features and will be filled with the gathered information of the deployment manager.  Since it knows about all registered components - local or remote -
+
+## FeatureRegistry
+A `FeatureRegistry` collects all features and will be filled with the gathered information of the deployment manager.  Since it knows about all registered components - local or remote -
   a `<FeatureOutlet>` component is now available that renders any registered feature by name, which is the basis for a number of mechanisms.
-- The `RoutingManager` will compute dynamic routes based on the provided features and a handpicked "root" feature
+
+## RoutingManager
+
+The `RoutingManager` will compute dynamic routes based on the provided features and a handpicked "root" feature
   The routing logic will simply pick all features that have a defined "path" and add them as children - inserting a feature outlet - to the desired
   root feature, which in this case has a defined tag "portal" and has a visibility property that matches the current session state.
 
 Launching the application is now just a couple lines of code.
+
+## Main File
 
 ```ts
 const environment = await createEnvironment();
@@ -188,6 +199,8 @@ export class App extends React.Component {
     }
 }
 ```
+
+## Navigation
 
 simply delegates to rendering to the defined routes. So what is the root?
 Well, a specific feature which acts as the main page typically offering navigation possibilities ( as a side bar ).
@@ -227,7 +240,7 @@ This is good enough for a local environment used for development purposes, in pr
 server component that is aware of different microfrontends and configurations also including more sophisticated logic to filter
 features according to feature flags, etc.
 
-## Showcase
+# Showcase
 
 A showcase app shows a shell and a microfreontend.
 
