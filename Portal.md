@@ -247,6 +247,6 @@ A showcase app shows a shell and a microfreontend.
 <img width="2634" height="1852" alt="image" src="https://github.com/user-attachments/assets/b5886a58-2e9a-4196-b0ae-d60f62587fcc" />
 
 
-## API Docs
+# API Docs
 
 API docs are available [here](http://ernstandreas.de/novx/)
