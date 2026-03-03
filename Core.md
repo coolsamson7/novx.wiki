@@ -174,4 +174,68 @@ If an inherited object is requested and created, it will still stay in the defin
 
 The exceptions are objects with scope "environment", which will be recreated even if the parent already owns an instance!
 
+# AOP
+
+The biggest advantage in contrast to all other solutions is that it has an integrated aop mechanism which let's you modify functions with a fluent interface that decorate injectable classes.
+
+```ts
+@injectable()
+class Aspects {}
+    @around(methods().of(Service).thatAreAsync())
+    async aroundMethod(invocation: Invocation): Promise<any> {
+        ...
+        try {
+            return await invocation.proceed()
+        } 
+        finally {
+            ...
+        }
+    }
+
+    @after(methods().named("foo"))
+    afterMethod(invocation: Invocation) {
+        ...
+    }
+
+    @error(methods().of(Service))
+    error(invocation: Invocation) {
+        ...
+    }
+}
+```
+
+This of course is a perfect fit, since aspects typically require its own infrastructure which here is simply injected in the respective class.
+Different aspects are possible:
+- `before` aspects run before the targeted original methods
+- `after` aspects run after the targeted original methods
+- `error` aspects run in case the original targeted methods throw an error
+- `around` aspects run "around" the targeted original methods which means that the can add any logic prior to delegating to the original code.
+
+Corresponding decorators with the same names are available. A fluent interface is used to filter the respective methods that will inherit the aspects by starting with a `@methods()` call and the following filters:
+- `named(...expressions: string[])` matches methods as per regular expression
+- `matching(...name: string[])` matches methods as per name
+- `returning(type: Type<any>)` matches the return type
+- `of(type: Type<any>)`  matched the method class ( or subclass )
+- `thatAreSync()` matches sync methods
+- `thatAreAsync()` matches async methods
+- `classDecoratedWith(decorator: ClassDecorator)` matches class decorators
+- `decoratedWith(decorator: MethodDecorator)` matches method decorators
+
+Every aspect is expected to have on argument of type `Invocation`. In case or `around` methods a `proceed` call must be executed.
+
+**Example**:
+
+```ts
+ @around(...)
+ aroundMethod(invocation: Invocation): any {
+    try {
+       ...
+       return invocation.proceed() // or await in cxase of async arounds
+     } 
+     finally {
+       ...
+     }
+}
+```
+
 
