@@ -66,35 +66,33 @@ The `@create()` accept the same arguments as `@injectable`.
 ### Lifecycle Methods 
 
 It is possible to annotate methods with specific annotations to mark them as callbacks which will be called during construction of the instance. The annotations relate to the lifecycle phases which are:
-- inject: methods called after constructor instantiation, that provide additional attributes for construction
-- init: called after the inject phase, assuming that the object is now completely initialized
-- running: called after all objects have been constructed
-- destroyed: called after the container has been destroyed
+- `@inject`: methods called after constructor instantiation, that provide additional attributes for construction
+- `@onInit`: called after the inject phase, assuming that the object is now completely initialized
+- `@onRunning`: called after all objects have been constructed
+- `@onDestroy`: called after the container has been destroyed
 
-The annotations are: `@Inject`, `@OnInit`, `@OnRunning`, `@OnDestroyed`.
-
-In case of parent classes, all methods except `OnDestroy` are called from parent to child classes!
+In case of parent classes, all methods except `@onDestroy` are called from parent to child classes!
 
 All methods can declare any number of injectable parameters.
 
 **Example**:
-```Dart
-@Injectable()
+```ts
+@injectable()
 class Foo{
   const Foo();
 
-  @OnInit()
-  void onInit(Environment environment, @Value("foo", defaultValue: 1) int value) {
+  @onInit()
+  onInit(environment: Environment) {
     ...
   }
 
-  @OnRunning()
-  void onRunning(ConfigurationManger manager) {
+  @onRunning()
+  void start(manager: ConfigurationManger) {
     ...
   }
 
-  @OnDestroy()
-  void onDestroy() {
+  @onDestroy()
+  void stop() {
     ...
   }
 }
@@ -109,30 +107,41 @@ These are:
 - the type `Environment`
 - annotated parameters that can be resolved.
 
-Currently the annotation `@Value(String key, {Object defaultValue? })` is possible to resolve configuration values. 
+Currently the annotation `@value(key: string, defaultValue?: any)` is possible to resolve configuration values. 
 Check the corresponding chapter.
 
 ### Module
 
-Classes annotated with `@Module` determine which classes will be handled by a container.
-The logic is simple: All classes in this library ( or file ) and all sub-libraries will be managed.
-
-An optional parameter `{List<Type>? imports}` can reference other modules recursively.
-A module is a regular injectable class, so it can add additional factory methods as well.
+Classes annotated with `@module` determine which classes will be handled by a container.
 
 **Example**:
 
-```Dart
-@Module(imports: [ServiceModule, AuthenticationModule])
-class ApplicationModule {
-   // create some top-level classes
-
-  @Create()
-  ConfigurationManager createConfigurationManager() {
-    return ConfigurationManager();
-  }
+```ts
+@module() // implicitely {name: ""}
+class ApplicationModule extends Module {
 
    ...
 }
 ```
+
+A module is a regular injectable class, so it can add additional factory methods as well.
+
+The logic how classes relate to modules are quite different to a Spring-like logic, since Typescript doesn't remember file or directory locations, so a different approach is taken by matching module names and `@injectable` module references:
+
+**Example**:
+
+```ts
+@module({name: "test"})
+class TestModule extends Module {}
+
+@injectable({scope: "test"})
+class Test {}
+```
+`TestModule` in tghis case will only register `Test`.
+
+As a default the module name and the `@injectable` module  property is "".
+
+### Environment
+
+
 
