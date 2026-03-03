@@ -76,6 +76,9 @@ If we think of a setup including a shell and federated microfrontends, those man
   - regarding feature flags
   - regarding client characteristics ( e.g. screen resolution )
 
+As already stated, an enterprise portal will have the corresponding data management, services and respective administrative interfaces to 
+compute custom configurations on the server side. As the framework should also cover small apps, a standalone purely client driven approach is also possible.
+
 Lets' look at the details
 
 # Module Setup
