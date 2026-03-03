@@ -143,5 +143,20 @@ As a default the module name and the `@injectable` module  property is "".
 
 ### Environment
 
+The di container - called environment - is constructed, given a module:
+
+```ts
+let environment = new Environment({module: TestModule})
+```
+
+Different parameters are possible:
+- `parent?: Environment` an optional parent environment.
+
+Setting a parent environment means that all of its providers are inherited.
+
+
+If an inherited object is requested and created, it will still stay in the defining environment ( the parent in that case ).
+
+The exceptions are objects with scope "environment", which will be recreated even if the parent already owns an instance!
 
 
