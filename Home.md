@@ -1,1 +1,1 @@
-Welcome to the novx wiki!
+# Welcome to the novx wiki!
