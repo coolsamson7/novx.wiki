@@ -4,9 +4,7 @@ Portal implements a react portal framework supporting microfrontends vastly simp
 - integration of a DI solution
 - centralized error handling ( including error boundaries )
 - session handling
-- o
-![portal_local drawio](https://github.com/user-attachments/assets/b2774198-d178-478d-8696-b2c2b2eaa22f)
-ptional i18n solution
+- optional i18n solution
 - meta-data based approach that allows for
     - filtering of available features according to authentication, authorization or other aspects ( e.g. feature flags )
     - automatic router configuration according to the metadata
@@ -15,6 +13,8 @@ ptional i18n solution
 - custom application configurations with support for both client and server side logic
 
 While the framework supports enterprise portals with dynamic microfrontends - and server side configuration mechanisms - as one extreme it also covers small local only applications without significant coding and rampup overhead, making it a one-size-fits-all framework.
+
+![portal_local drawio](https://github.com/user-attachments/assets/b2774198-d178-478d-8696-b2c2b2eaa22f)
 
 # Basic Design
 
