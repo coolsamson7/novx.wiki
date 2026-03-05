@@ -257,9 +257,16 @@ The deployment manager is responsible to load a tailored ( merged ) configuratio
         featureRegistry: featureRegistry,
         localManifest: manifest as Manifest
         loader: ...
+        processor: new ManifestProcessor({
+          hasFeature: (feature) => true,
+          hasPermission: (permission) => true
+        })
       });
   }
 ```
+
+The property `processor` is an optional argument, that can bve provided when manifests are processed on the client side. The 
+optional `hasFeature` and `hasPermission` can be set to pass the corresponding logic.
 
 Different loading strategies are implemented:
 - `RemoteDeploymentLoader` created with an array of `{name: <name>, url: <url>}` will load the manifests.
