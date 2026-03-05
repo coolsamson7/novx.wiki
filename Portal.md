@@ -222,10 +222,40 @@ The deployment manager is responsible to load a tailored ( merged ) configuratio
   }
 ```
 
+## `@onRunning`
 
-# Microfrontebd Module
+The corresponding lifecycle will initiate the boot phase:
 
-TODO
+```ts
+ @onRunning()
+  async onRunning(featureRegistry: FeatureRegistry, deploymentManager: DeploymentManager, sessionManager: SessionManager<any,any>, routerManager: RouterManager) {
+     // load deployment
+
+      await deploymentManager.loadDeployment({
+          application: "portal",
+          client: deploymentManager.clientInfo(),
+      });
+
+      // set root
+
+      routerManager.setRoot(() => (featureRegistry.finder()
+        .withTag('portal')
+        .matchesSession(sessionManager.hasSession())
+        .findOne()
+      ))
+  }
+```
+
+# Booting an application
+
+Booting the shell requires a
+
+
+# Microfrontend Module
+
+Every microfrontend needs to
+- expose ist `manifest.json` as a public asset
+- define a mcirofrontend module in a `Module.ts` file.
 
 Let's see how to boot an application. First thing we need to do is to setup the di container and add a couple of instances
 inside of the main "module"
