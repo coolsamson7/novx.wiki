@@ -479,31 +479,16 @@ export const CounterView = () => {
 
   return (
         <div>
-          <div>
-            {counter.count}
-          </div>
-
-          <div className="cv-double">×2 = {counter.double}</div>
+          <div>{counter.count}</div>
+          <div>×2 = {counter.double}</div>
 
           <div>
             {busy ? "executing…" : "ready"}
           </div>
 
-          <!-- + / - -->
           <div>
-            <button
-              disabled={busy}
-              onClick={counter.decrement}
-            >
-              −
-            </button>
-
-            <button 
-              disabled={busy}
-              onClick={counter.increment}
-            >
-              +
-            </button>
+            <button disabled={busy} onClick={counter.decrement}>−</button>
+            <button disabled={busy} onClick={counter.increment}>+</button>
           </div>
      </div>
   )
@@ -512,9 +497,7 @@ export const CounterView = () => {
 
 `useObserver()` will make sure that the renderer will retrigger whenever changes occur!
 
-The `enabled` status will change automatically while the comamnd is executing!
-
-Now think of how many lines of code would be necessary to implement that low-level!
+The `enabled` status will change automatically while the command is executing!
 
 Additionally, if we already apply AOP mechanisms ( the methods are internally replaced by around methods ) we could add additional logic easily.
 
