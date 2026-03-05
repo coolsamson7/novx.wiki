@@ -76,21 +76,101 @@ If we think of a setup including a shell and federated microfrontends, those man
 As already stated, an enterprise portal will have the corresponding data management, services and respective administrative interfaces to 
 compute custom configurations on the server side. As the framework should also cover small apps, a standalone purely client driven approach is also possible. So different scenarios are possible:
 
-Standalone applciation
+Standalone application
 
 ![portal_local drawio](https://github.com/user-attachments/assets/b2774198-d178-478d-8696-b2c2b2eaa22f)
 
-Microfrontend applciation reading remote manifets
+Microfrontend application reading remote manifests
 
 ![portal_reading_manifest drawio](https://github.com/user-attachments/assets/24f44f9a-0d48-4e6c-84f8-76aaafa224f5)
 
-Microfrontend application with server side configuration
+Microfrontend application with a server side configuration
 
 ![portal_server drawio](https://github.com/user-attachments/assets/17909775-a245-4c14-ac78-6567140133b5)
 
 Lets' look at the details
 
-# Module Setup
+# Feature Declaration
+
+In order to extract the meta data, react components need to be decorated with the decorator `Feature` that accepts the config values
+
+```ts
+interface FeatureOptions {
+  id: string;
+  icon?: string;
+  permissions?: string[];
+  description?: string;
+  tags?: string[];
+  features?: string[];
+  visibility?: ('public' | 'private')[];
+  i18n?: string;
+  label?: string;
+  path?: string;
+  parent?: string;
+  clients?: ClientConstraints;
+}
+```
+
+# Module Declaration
+
+Every project adds top-level meta-data by including a module class inheriting from `AbstractModule` and decorated with `@Module` given the options:
+
+```ts
+```
+
+@Module({
+  id: "microfrontend",
+  label: "microfrontend module",
+  version: "1.0.0",
+  description: "Micro Frontend Module",
+})
+export class MicrofrontendModule extends AbstractModule {
+    // override
+
+    async setup(): Promise<void> {
+      await super.setup()
+
+      ...
+    }
+}
+
+This class is also the basis for the corresponding DI container and may include any `@create` functions.
+
+# Feature Extraction
+
+A builtin tool is used to extract the data by adding the corresponding target in the corresponding `project.json`
+
+```json
+"targets": {
+    "scan-metadata": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "nx run metadata:scan --moduleFolder=apps/app --outFile=apps/app/src/manifest.json"
+      }
+    }
+}
+```
+
+Depending on the type of project the `manifest.json` will be placed differently:
+- the shell will place it under `src`
+- microfrontends need it as an asset, so typically under the `public` folder
+
+# Shell Module
+
+The shell module is required to setup a number of technical classes and initializes the boot mechanism. 
+The required elements are:
+
+## Locale Manager
+## Translator
+## Session Manager
+## Deployment Manager
+### 
+
+
+
+# Microfrontebd Module
+
+TODO
 
 Let's see how to boot an application. First thing we need to do is to setup the di container and add a couple of instances
 inside of the main "module"
