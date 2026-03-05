@@ -107,8 +107,7 @@ These are:
 - the type `Environment`
 - annotated parameters that can be resolved.
 
-Currently the annotation `@value(key: string, defaultValue?: any)` is possible to resolve configuration values. 
-Check the corresponding chapter.
+Currently the annotation `@config(key: string, defaultValue?: any)` is possible to resolve configuration values based on an initialized `ConfigurationManager`.
 
 ## Post Processors
 
@@ -193,6 +192,53 @@ Otherwise an exception is thrown.
 If an inherited object is requested and created, it will still stay in the defining environment ( the parent in that case ).
 
 The exceptions are objects with scope "environment", which will be recreated even if the parent already owns an instance!
+
+## Inherited Environments
+
+Two use-cases require inherited environments:
+- "environment" scoped classes
+- injections that rely on initialized objects
+
+"environment" scoped objects live inside its own environment although the may be specified in a parent. Think of objects in a react applciation that only live inside a component! The solution is to simply create a new environment inside the component, linking it to the "active" environment as part of a context.
+
+When creating and injecting objects, a number of factors may be relevant:
+- certain post processors
+- certain objects that aer required to be fully initialized.
+
+**Example**: Injecting a `@config("server.url")` requires a fully initialized configuration manager including loaded sources.
+
+Since the loading of source is part of a `@onRunning` we cannot guarantee the exact order. The solutions is:
+
+````ts
+@module({name: "config"})
+class ApplicationConfigModule extends AbstractModule {
+  @create()
+  createConfigurationManager() : ConfigurationManager {
+      return new ConfigurationManager(
+          new ValueConfigurationSource({...}),
+      );
+  }
+}
+
+@module()
+class ApplicationModule extends AbstractModule {
+  ...
+}
+
+// config environment
+
+const configEnvironment = new Environment({module: ApplicationConfigModule})
+await configEnvironment.start();
+
+// the real environment
+
+const environment = new Environment({
+    module: ApplicationModule,
+    parent: configEnvironment
+})
+
+await environment.start()
+```
 
 # AOP
 
