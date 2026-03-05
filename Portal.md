@@ -388,7 +388,41 @@ Isn't that awesome?
 
 # Accessing Environment
 
-As showed a context is already inserted that gives us the chance to access it. A corresponding hook
+As showed a context is already inserted that gives us the chance to access it. Two hooks are implemented:
+
+`useEnvironment()`
+
+will retrieve the current environment.
+
+**Example**:
+
+```ts
+const environment = useEnvironment()
+const service = environment.get(SomeService)
+```
+
+`useLocalEnvironment()`
+
+is a flavor that sets up a child environment ( in the current context ). 
+This child environment will inherit all providers of the parent ( and will reuse existing singleton instances ) but will recreate all instances with scope `environment`. This respective component - and all of its children - will this have isolated values!
+
+If child components need to access the environment as well, make sure the establish the corresponding context!
+
+**Example**:
+
+```ts
+const environment = useLocalEnvironment()
+
+<EnvironmentContext.Provider value={environment}>
+   ...
+</EnvironmentContext.Provider>
+```   
+
+# Reactive Classes
+
+So we already solved the problem how to have distinct instances per component hierarchy, but we alos need to solve the problem of reactivity.
+
+
 
 # Showcase
 
