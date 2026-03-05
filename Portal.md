@@ -111,6 +111,16 @@ interface FeatureOptions {
 }
 ```
 
+There are use-cases where the same application needs to adapt to to different client characteristics, starting with the screen resolution.
+While there are some media query related mechanisms that could be used, there are of course limits and often lead to unmaintanable and scattered code. The approach taken here is completely flexible by defining different features that match certain aspects and that are filtered dynamically during the runtime.
+
+The filed `clients` defines constraints that must be fulfilled and include
+- Screen size (xs–xl)
+- Orientation (portrait / landscape)
+- Platform (ios, android, web, macos, etc.)
+- Capabilities (touch, multitouch, stylus)
+- Device type (phone, tablet, desktop)
+
 # Module Declaration
 
 Every project adds top-level meta-data by including a module class inheriting from `AbstractModule` and decorated with `@Module` given the options:
