@@ -110,14 +110,24 @@ These are:
 Currently the annotation `@value(key: string, defaultValue?: any)` is possible to resolve configuration values. 
 Check the corresponding chapter.
 
-### Module
+## Post Processors
+
+Injectable classes my extends the base class `PostProcessor` giving them the chance to post process any newly cerated instance by implementing the method
+
+```ts
+abstract process(instance: any, environment: Environment): void
+```
+
+As an example the AOP processing is done with this mechanism!
+
+## Module
 
 Classes annotated with `@module` determine which classes will be handled by a container.
 
 **Example**:
 
 ```ts
-@module() // implicitely {name: ""}
+@module({}) // implicitly {name: ""}
 class ApplicationModule extends Module {
 
    ...
@@ -137,9 +147,10 @@ class TestModule extends Module {}
 @injectable({scope: "test"})
 class Test {}
 ```
-`TestModule` in tghis case will only register `Test`.
+`TestModule` in this case will only register `Test`.
 
 As a default the module name and the `@injectable` module  property is "".
+Another property `imports: [...]` may specify other modules ( by type ) recursively adding the respective names the the list of supported injectables.
 
 ## Environment
 
@@ -147,7 +158,16 @@ The di container - called environment - is constructed, given a module:
 
 ```ts
 let environment = new Environment({module: TestModule})
+environment.start()
+
+...
+
+
+environment.stop()
 ```
+
+starting and stopping an environment will trigger the corresponding lifecycle methods `@onRunning` and `@onDestroy`!
+
 
 Different parameters are possible:
 - `parent?: Environment` an optional parent environment.
