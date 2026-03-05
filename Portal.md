@@ -121,6 +121,24 @@ The filed `clients` defines constraints that must be fulfilled and include
 - Capabilities (touch, multitouch, stylus)
 - Device type (phone, tablet, desktop)
 
+**Example**:
+
+```ts
+@Feature({
+    id: "navigation",
+    label: "iOS IPad Navigation",
+    path: "",
+    tags: [],
+    permissions: [],
+    features: [],
+    visibility: ["public"],
+    clients: {
+        platforms: ["ios"], // Native mobile platforms
+        screenSizes: ["sm", "md", "lg", "xl"],  // All except xs (phones portrait)
+    },
+})
+```
+
 # Module Declaration
 
 Every project adds top-level meta-data by including a module class inheriting from `AbstractModule` and decorated with `@Module` given the options:
