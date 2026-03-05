@@ -161,11 +161,66 @@ The shell module is required to setup a number of technical classes and initiali
 The required elements are:
 
 ## Locale Manager
-## Translator
-## Session Manager
-## Deployment Manager
-### 
 
+The locale manager defines the current locale and the number of supported locales:
+
+**Example**:
+
+```ts
+@create()
+createLocaleManager() : LocaleManager {
+    return new LocaleManager({
+      locale: "de-DE",
+      supportedLocales: ["de-DE", "en-US"],
+      backingStore: new LocalStorageLocaleBackingStore("language"),
+    })
+}
+```
+
+## Translator
+
+The `Translator` is responsible to load i18n values:
+
+**Example**:
+
+```ts
+@create()
+createTranslator(localeManager: LocaleManager) : Translator {
+     return new TranslatorBuilder()
+      .loader(new AssetTranslationLoader({ path: '/i18n/' }))
+      .localeManager(localeManager)
+      .build()
+}
+```
+
+## Session Manager
+
+The session manager is responsible for the corresponding authentication mechanism and the organization of a session object
+
+**Example**:
+
+```ts
+ @create()
+  createSessionManager() : SessionManager<any,any> {
+    return new SessionManager(new NoAuthenticationService()); // just a dummy
+  }
+```
+
+## Deployment Manager
+
+The deployment manager is responsible to load a tailored ( merged ) configuration for the current session.
+
+**Example**:
+
+```ts
+ @create()
+  createDeploymentManager(featureRegistry: FeatureRegistry) : DeploymentManager {
+      return new DeploymentManager({
+        featureRegistry: featureRegistry,
+        localManifest: manifest as Manifest
+      });
+  }
+```
 
 
 # Microfrontebd Module
