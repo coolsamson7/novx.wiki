@@ -82,6 +82,7 @@ Standalone applciation
 
 Microfrontend applciation reading remote manifets
 
+![portal_reading_manifest drawio](https://github.com/user-attachments/assets/24f44f9a-0d48-4e6c-84f8-76aaafa224f5)
 
 Microfrontend application with server side configuration
 
