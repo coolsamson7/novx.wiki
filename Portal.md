@@ -14,9 +14,7 @@ Portal implements a react portal framework supporting microfrontends vastly simp
 
 While the framework supports enterprise portals with dynamic microfrontends - and server side configuration mechanisms - as one extreme it also covers small local only applications without significant coding and rampup overhead, making it a one-size-fits-all framework.
 
-![portal_local drawio](https://github.com/user-attachments/assets/b2774198-d178-478d-8696-b2c2b2eaa22f)
-
-# Basic Design
+# Basic Solution Idea
 
 The main idea for most of the mechanisms is that modules expose meta-data of "what is inside", by annotating available "features" ( named components used internally or part of the routing ) with special decorators.
 
@@ -35,7 +33,7 @@ export class PublicNavigationFeature extends React.Component {
 }
 ```
 
-A parser - as part of the build - will locate those features and generate a `manifest.json`.
+A parser - as part of the build - will locate those features and generate a `manifest.json` which can be processed by different mechanisms.
 
 ```json
 {
@@ -62,7 +60,6 @@ A parser - as part of the build - will locate those features and generate a `man
       ],
       "component": "PublicNavigationFeature",
       "sourceFile": "apps/app/src/navigation/PublicNavigation.tsx",
-      "children": []
     },
     ...
   ],
@@ -70,16 +67,16 @@ A parser - as part of the build - will locate those features and generate a `man
 }
 ```
 
-If we think of a setup including a shell and federated microfrontends, those manifests are the basis for an application configuration by merging different manifests according to custom rules and setups and booting the application with a tailored configuration. Possible rules  - that are typically executed on the server side - are:
-- filter microfrontends on a static basis
-- filter microfrontends by authorization aspects
-- filter features by
-  - regarding roles and permissions
-  - regarding feature flags
-  - regarding client characteristics ( e.g. screen resolution )
+If we think of a setup including a shell and federated microfrontends, those manifests are the basis for an application configuration by merging different manifests according to custom rules and setups and booting the application with a tailored configuration. Possible rules  - that are typically executed on the server side - are rules
+- regarding static configurations ( enabling/disabling microfrontends or features per admin ui )
+- regarding roles and permissions
+- regarding feature flags
+- regarding client characteristics ( e.g. screen resolution )
 
 As already stated, an enterprise portal will have the corresponding data management, services and respective administrative interfaces to 
-compute custom configurations on the server side. As the framework should also cover small apps, a standalone purely client driven approach is also possible.
+compute custom configurations on the server side. As the framework should also cover small apps, a standalone purely client driven approach is also possible. So different scenarios are possible:
+
+![portal_local drawio](https://github.com/user-attachments/assets/b2774198-d178-478d-8696-b2c2b2eaa22f)
 
 Lets' look at the details
 
