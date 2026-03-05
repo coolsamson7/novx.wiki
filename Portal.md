@@ -420,9 +420,121 @@ const environment = useLocalEnvironment()
 
 # Reactive Classes
 
-So we already solved the problem how to have distinct instances per component hierarchy, but we alos need to solve the problem of reactivity.
+So we already solved the problem how to have distinct instances per component hierarchy, but we also need to solve the problem of reactivity.
+We will borrow some of the `MobX` ideas and integrate that with the existing mechanisms.
+
+**Example**:
+
+```ts
+@injectable({scope: "environment"})
+@reactive
+class Counter extends Controller {
+  @observable count = 0
+
+  @computed
+  get double() { return this.count * 2 }
+
+  @command()
+  async increment() {
+    await new Promise(r => setTimeout(r, 1200))
+    this.count++
+  }
+
+  @command()
+  async decrement() {
+    await new Promise(r => setTimeout(r, 1200))
+    this.count--
+  }
+
+  @command()
+  reset() { this.count = 0 }
+}
+```
+
+Any `injectable` can be marked as `reactive` which will respect the `observable`, `computed`, `action` similar to `MobX`.
+
+`command` is a new concept as it both is an action and creates a stateful command object that is accessible in the base class `Controller` that offers methods
+
+- `execute(name: string, ...args: any[]): any`
+- `enable(name: string, state = true)`
+- `isEnabled(name: string): boolean`
+
+The enabled status is observable as well!
+
+Let's look at an example:
+
+```ts
+export const CounterView = () => {
+  useObserver()
+  
+  const counter = useLocalEnvironment().get(Counter)
+  const busy = !counter.isEnabled("increment")
+
+  return (
+        <div>
+          <div>
+            {counter.count}
+          </div>
+
+          <div className="cv-double">×2 = {counter.double}</div>
+
+          <div>
+            {busy ? "executing…" : "ready"}
+          </div>
+
+          <!-- + / - -->
+          <div>
+            <button
+              disabled={busy}
+              onClick={counter.decrement}
+            >
+              −
+            </button>
+
+            <button 
+              disabled={busy}
+              onClick={counter.increment}
+            >
+              +
+            </button>
+          </div>
+     </div>
+  )
+}
+```
+
+`useObserver()` will make sure that the renderer will retrigger whenever changes occur!
+
+The `enabled` status will change automatically while the comamnd is executing!
+
+Now think of how many lines of code would be necessary to implement that low-level!
+
+Additionally, if we already apply AOP mechanisms ( the methods are internally replaced by around methods ) we could add additional logic easily.
+
+**Example**:
 
 
+```ts
+
+  @around(methods().decoratedWith(command as any).thatAreSync())
+  around(invocation: Invocation): any {
+     const ctrl = invocation.target as Controller
+     const name = invocation.method().name
+
+     const start = performance.now()
+
+     try {
+       return invocation.proceed()
+     }
+     finally {
+       const duration = performance.now() - start
+       console.log(`< ${name} finished in ${duration.toFixed(2)} ms`)
+       ctrl.enable(name)
+     }
+  }
+```
+
+:-)
 
 # Showcase
 
