@@ -199,7 +199,7 @@ Two use-cases require inherited environments:
 - "environment" scoped classes
 - injections that rely on initialized objects
 
-"environment" scoped objects live inside its own environment although the may be specified in a parent. Think of objects in a react applciation that only live inside a component! The solution is to simply create a new environment inside the component, linking it to the "active" environment as part of a context.
+"environment" scoped objects live inside its own environment although the may be specified in a parent. Think of objects in a react application that only live inside a component! The solution is to simply create a new environment inside the component, linking it to the "active" environment as part of a context.
 
 When creating and injecting objects, a number of factors may be relevant:
 - certain post processors
@@ -214,15 +214,23 @@ Since the loading of source is part of a `@onRunning` we cannot guarantee the ex
 class ApplicationConfigModule extends AbstractModule {
   @create()
   createConfigurationManager() : ConfigurationManager {
+      // the loading is async and thus executed in onRunning!
       return new ConfigurationManager(
-          new ValueConfigurationSource({...}),
+          new ValueConfigurationSource({
+            server: {
+              url: "http://..."
+            }
+          }),
       );
   }
 }
 
 @module()
 class ApplicationModule extends AbstractModule {
-  ...
+  @create()
+  createServer(@config("server.url") url: string) : Server {
+    ...
+  }
 }
 
 // config environment
