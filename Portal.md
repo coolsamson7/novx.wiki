@@ -76,7 +76,16 @@ If we think of a setup including a shell and federated microfrontends, those man
 As already stated, an enterprise portal will have the corresponding data management, services and respective administrative interfaces to 
 compute custom configurations on the server side. As the framework should also cover small apps, a standalone purely client driven approach is also possible. So different scenarios are possible:
 
+Standalone applciation
+
 ![portal_local drawio](https://github.com/user-attachments/assets/b2774198-d178-478d-8696-b2c2b2eaa22f)
+
+Microfrontend applciation reading remote manifets
+
+
+Microfrontend application with server side configuration
+
+![portal_server drawio](https://github.com/user-attachments/assets/17909775-a245-4c14-ac78-6567140133b5)
 
 Lets' look at the details
 
