@@ -331,30 +331,25 @@ export class App extends React.Component {
 
 Every microfrontend needs to
 - expose ist `manifest.json` as a public asset
-- define a mcirofrontend module in a `Module.ts` file.
+- define a microfrontend module in a `Module.ts` file.
 
 # Navigation
 
-simply delegates to rendering to the defined routes. So what is the root?
-Well, a specific feature which acts as the main page typically offering navigation possibilities ( as a side bar ).
+The top-level page which will serve as the root of the router typically contains a header, footer and some ways how to navigate, typically with some kind of menu structure.
 
-The interesting part, is that since we already have the complete meta-data available, we dont need to hardcode the navigation entries anymore,
-but can rely on a couple of conventions to list the available routes.
+The interesting part is that, since we already have a dynamic routing setup, the navigation entries should also be dynamic, which is easy doable by simply introspecting the existing features and simply adding `<Link>`s to s subset of them.
 
-Example:
+In the provided showcase shell the logic is to iterate over all features found with:
 
 ```ts
 const features = featureRegistry
     .finder()
     .withPath()
     .withoutParent()
-    .withVisibility(sessionManager.hasSession())
-    .withTag('menu')
+    .withVisibility(sessionManager.hasSession()) // only show features that should be visible!
+    .withTag('menu') // !
     .find();
 ```
-
-In this case all features, that have the corresponding visibility status matching the session state and have a tag "menu", will be listed
-as corresponding `<Link>`s.
 
 Isn't that awesome?
 
