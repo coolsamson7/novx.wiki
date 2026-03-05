@@ -67,11 +67,11 @@ A parser - as part of the build - will locate those features and generate a `man
 }
 ```
 
-If we think of a setup including a shell and federated microfrontends, those manifests are the basis for an application configuration by merging different manifests according to custom rules and setups and booting the application with a tailored configuration. Possible rules  - that are typically executed on the server side - are rules
-- regarding static configurations ( enabling/disabling microfrontends or features per admin ui )
-- regarding roles and permissions
-- regarding feature flags
-- regarding client characteristics ( e.g. screen resolution )
+If we think of a setup including a shell and federated microfrontends, those manifests are the basis for an application configuration by merging different manifests according to custom rules and setups and booting the application with a tailored configuration. Possible rules  - that are typically executed on the server side - are rules regarding
+- static configurations ( enabling/disabling microfrontends or features per admin ui )
+- roles and permissions
+- feature flags
+- client characteristics ( e.g. screen resolution )
 
 As already stated, an enterprise portal will have the corresponding data management, services and respective administrative interfaces to 
 compute custom configurations on the server side. As the framework should also cover small apps, a standalone purely client driven approach is also possible. So different scenarios are possible:
@@ -80,7 +80,7 @@ Standalone application
 
 ![portal_local drawio](https://github.com/user-attachments/assets/b2774198-d178-478d-8696-b2c2b2eaa22f)
 
-Microfrontend application reading remote manifests
+Microfrontend application reading remote manifests on the client side
 
 ![portal_reading_manifest drawio](https://github.com/user-attachments/assets/24f44f9a-0d48-4e6c-84f8-76aaafa224f5)
 
@@ -112,9 +112,9 @@ interface FeatureOptions {
 ```
 
 There are use-cases where the same application needs to adapt to to different client characteristics, starting with the screen resolution.
-While there are some media query related mechanisms that could be used, there are of course limits and often lead to unmaintanable and scattered code. The approach taken here is completely flexible by defining different features that match certain aspects and that are filtered dynamically during the runtime.
+While there are some media query related mechanisms that could be used, there are of course limits and often lead to unmaintainable and scattered code. The approach taken here is completely flexible by defining different features that match certain aspects and that are picked dynamically during the runtime.
 
-The filed `clients` defines constraints that must be fulfilled and include
+The field `clients` defines constraints that must be fulfilled and include
 - Screen size (xs–xl)
 - Orientation (portrait / landscape)
 - Platform (ios, android, web, macos, etc.)
@@ -267,9 +267,9 @@ Different loading strategies are implemented:
 
 If not specified, no additional manifests will be fetched.
 
-## `@onRunning`
+## Boot logic
 
-The corresponding lifecycle will initiate the boot phase:
+The boot logic is embedded in the `@onRunning` lifecycle method
 
 ```ts
  @onRunning()
@@ -278,10 +278,10 @@ The corresponding lifecycle will initiate the boot phase:
 
       await deploymentManager.loadDeployment({
           application: "portal",
-          client: deploymentManager.clientInfo(),
+          client: deploymentManager.clientInfo(), // pass the current client infor in order to filter features
       });
 
-      // set root
+      // let the routing manager create dynamic routes given a "root" page!
 
       routerManager.setRoot(() => (featureRegistry.finder()
         .withTag('portal')
@@ -330,11 +330,14 @@ root.render(
     );
 ```
 
+The context is required so that components can access the environment.
+
 **A corresponding Application**
 
 The essential part is to give the router the chance to render
 
 ***Example**:
+
 ```ts
 export class App extends React.Component {
     routerManager!: RouterManager;
@@ -361,6 +364,8 @@ Every microfrontend needs to
 - expose ist `manifest.json` as a public asset
 - define a microfrontend module in a `Module.ts` file.
 
+The file name is essential as the remote logic expects to load it exactly under this name!
+
 # Navigation
 
 The top-level page which will serve as the root of the router typically contains a header, footer and some ways how to navigate, typically with some kind of menu structure.
@@ -380,6 +385,10 @@ const features = featureRegistry
 ```
 
 Isn't that awesome?
+
+# Accessing Environment
+
+As showed a context is already inserted that gives us the chance to access it. A corresponding hook
 
 # Showcase
 
