@@ -116,8 +116,6 @@ interface FeatureOptions {
 Every project adds top-level meta-data by including a module class inheriting from `AbstractModule` and decorated with `@Module` given the options:
 
 ```ts
-```
-
 @Module({
   id: "microfrontend",
   label: "microfrontend module",
@@ -133,6 +131,7 @@ export class MicrofrontendModule extends AbstractModule {
       ...
     }
 }
+```
 
 This class is also the basis for the corresponding DI container and may include any `@create` functions.
 
@@ -154,6 +153,17 @@ A builtin tool is used to extract the data by adding the corresponding target in
 Depending on the type of project the `manifest.json` will be placed differently:
 - the shell will place it under `src`
 - microfrontends need it as an asset, so typically under the `public` folder
+
+The tool not only generate a `manifest.json` but will also update the `exposes` section of the `webpack.config.js` to reflect the exposed components.
+
+**Example**:
+
+```ts
+  exposes: {
+        "./MicrofrontendFeature": "./apps/microfrontend/src/feature",
+        './Module': './apps/microfrontend/src/Module',
+      },
+```
 
 # Shell Module
 
@@ -218,9 +228,16 @@ The deployment manager is responsible to load a tailored ( merged ) configuratio
       return new DeploymentManager({
         featureRegistry: featureRegistry,
         localManifest: manifest as Manifest
+        loader: ...
       });
   }
 ```
+
+Different loading strategies are implemented:
+- `RemoteDeploymentLoader` created with an array of `{name: <name>, url: <url>}` will load the manifests.
+- `ServiceDeploymentLoader` will use the `PortalService` to receive a property configuration
+
+If not specified, no additional manifests will be fetched.
 
 ## `@onRunning`
 
@@ -246,72 +263,23 @@ The corresponding lifecycle will initiate the boot phase:
   }
 ```
 
-# Booting an application
+After computing an overall configuration given a set of manifests, it will setup the react routes, given a specific root page.
+In this case a feature with tag `portal` is used that has a `visibility` value matching the current session state.
+Without a session, he is looking for visibility including `"public"`, with a session `"private"` giving us the chance to have different layouts depending on the state.
 
-Booting the shell requires a
+All other registered features with a defined `path` ( which are not lazy child features ) will be added automatically.
 
+# Application setup
 
-# Microfrontend Module
+Booting an application requires several steps:
 
-Every microfrontend needs to
-- expose ist `manifest.json` as a public asset
-- define a mcirofrontend module in a `Module.ts` file.
+**Environment Creation**
 
-Let's see how to boot an application. First thing we need to do is to setup the di container and add a couple of instances
-inside of the main "module"
+The DI environment has to be started given the root module.
+
+**Example**: Make sure to import all files that include `@injectable` classes!
 
 ```ts
-@Module({
-  id: 'shell',
-  label: 'Shell',
-  version: '1.0.0',
-  description: 'Shell',
-  name: '',
-})
-export class ApplicationModule extends AbstractModule {
-  @create()
-  createSessionManager() : SessionManager<any,any> {
-    return new SessionManager(new DummyAuthenticationService()); // for now, would be OIDC in reality
-  }
-
-  @create()
-  createDeploymentLoader(portalService: PortalService) : DeploymentLoader {
-    return new EmptyDeploymentLoader() // only local, so far 
-  }
-
-  @create()
-  createDeploymentManager(loader: DeploymentLoader, featureRegistry: FeatureRegistry) : DeploymentManager {
-      return new DeploymentManager(
-        featureRegistry,
-        loader,
-        manifest as Manifest // that's the local genaretd manifest.json
-      );
-  }
-
-  // lifecycle
-
-  @onRunning()
-  async onRunning(featureRegistry: FeatureRegistry, deploymentManager: DeploymentManager, sessionManager: SessionManager<any,any>, routerManager: RouterManager) {
-      // load deployment
-
-      await deploymentManager.loadDeployment({
-          application: "portal",
-          client: deploymentManager.clientInfo(),
-      });
-
-      // the root if the router will be a feature with tag "portal" and the correct visibility
-
-      routerManager.setRoot(featureRegistry.finder()
-        .withTag('portal')
-        .withVisibility(sessionManager.hasSession())
-        .findOne());
-        
-      await sessionManager.init();
-    }
-}
-
-// create environment
-
 export const createEnvironment = async () : Promise<Environment> => {
     const environment = new Environment({module: ApplicationModule})
 
@@ -321,26 +289,7 @@ export const createEnvironment = async () : Promise<Environment> => {
 }
 ```
 
-The crucial parts are
-
-## DeploymentManager
-
-The `DeploymentManager` which is responsible to compute a merged `manifest.json`. Since we are still completely local,
-  it will only return the local `manifest.json`
-
-## FeatureRegistry
-A `FeatureRegistry` collects all features and will be filled with the gathered information of the deployment manager.  Since it knows about all registered components - local or remote -
-  a `<FeatureOutlet>` component is now available that renders any registered feature by name, which is the basis for a number of mechanisms.
-
-## RoutingManager
-
-The `RoutingManager` will compute dynamic routes based on the provided features and a handpicked "root" feature
-  The routing logic will simply pick all features that have a defined "path" and add them as children - inserting a feature outlet - to the desired
-  root feature, which in this case has a defined tag "portal" and has a visibility property that matches the current session state.
-
-Launching the application is now just a couple lines of code.
-
-## Main File
+**React root**
 
 ```ts
 const environment = await createEnvironment();
@@ -353,10 +302,11 @@ root.render(
     );
 ```
 
-## Application
+**A corresponding Application**
 
-while the application
+The essential part is to give the router the chance to render
 
+***Example**:
 ```ts
 export class App extends React.Component {
     routerManager!: RouterManager;
@@ -377,7 +327,13 @@ export class App extends React.Component {
 }
 ```
 
-## Navigation
+# Microfrontend Module
+
+Every microfrontend needs to
+- expose ist `manifest.json` as a public asset
+- define a mcirofrontend module in a `Module.ts` file.
+
+# Navigation
 
 simply delegates to rendering to the defined routes. So what is the root?
 Well, a specific feature which acts as the main page typically offering navigation possibilities ( as a side bar ).
@@ -400,29 +356,13 @@ const features = featureRegistry
 In this case all features, that have the corresponding visibility status matching the session state and have a tag "menu", will be listed
 as corresponding `<Link>`s.
 
-Isn't that awsome?
-
-Ok, but we promised microfrontends as well, were are they?
-
-Federated modules will take a similar approach, by defining a root module, exposing a `manifest.json`, etc.
-The main application will only need to change the corresponding deployment loader to integrate it.
-```ts
-  return new RemoteDeploymentLoader([
-        { name: 'microfrontend', url: 'http://localhost:3001' },
-      ]);
-```
-In this case, the manifest is fetched dynamically from the known url and merged with the local manifest.
-
-This is good enough for a local environment used for development purposes, in production the logic would be handed over to a
-server component that is aware of different microfrontends and configurations also including more sophisticated logic to filter
-features according to feature flags, etc.
+Isn't that awesome?
 
 # Showcase
 
-A showcase app shows a shell and a microfreontend.
+A showcase app shows a shell and a microfrontend.
 
 <img width="2634" height="1852" alt="image" src="https://github.com/user-attachments/assets/b5886a58-2e9a-4196-b0ae-d60f62587fcc" />
-
 
 # API Docs
 
