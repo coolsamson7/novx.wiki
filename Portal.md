@@ -240,7 +240,7 @@ The session manager is responsible for the corresponding authentication mechanis
 ```ts
  @create()
   createSessionManager() : SessionManager<any,any> {
-    return new SessionManager(new NoAuthenticationService()); // just a dummy
+    return new SessionManager(new DummyAuthentication()); // just a dummy
   }
 ```
 
@@ -265,8 +265,8 @@ The deployment manager is responsible to load a tailored ( merged ) configuratio
   }
 ```
 
-The property `processor` is an optional argument, that can bve provided when manifests are processed on the client side. The 
-optional `hasFeature` and `hasPermission` can be set to pass the corresponding logic.
+The property `processor` is an optional argument, that can be provided when manifests are processed on the client side in contrast to a server side mechanism. The 
+optional `hasFeature` and `hasPermission` can be set to pass the corresponding logic in order to determine if features or permissions are present.
 
 Different loading strategies are implemented:
 - `RemoteDeploymentLoader` created with an array of `{name: <name>, url: <url>}` will load the manifests.
@@ -292,7 +292,7 @@ The boot logic is embedded in the `@onRunning` lifecycle method
 
       routerManager.setRoot(() => (featureRegistry.finder()
         .withTag('portal')
-        .matchesSession(sessionManager.hasSession())
+        .withVisibility(sessionManager.hasSession() ? 'private' : 'public')
         .findOne()
       ))
   }
@@ -318,7 +318,7 @@ The DI environment has to be started given the root module.
 export const createEnvironment = async () : Promise<Environment> => {
     const environment = new Environment({module: ApplicationModule})
 
-    await environment.start()
+    await environment.start() // will run all @onRunning
 
     return environment
 }
@@ -332,7 +332,7 @@ const environment = await createEnvironment();
 const root = createRoot(document.getElementById('root')!);
 root.render(
     <EnvironmentContext.Provider value={environment}>
-      <App />
+      <App/>
     </EnvironmentContext.Provider>
     );
 ```
@@ -346,22 +346,19 @@ The essential part is to give the router the chance to render
 ***Example**:
 
 ```ts
-export class App extends React.Component {
-    routerManager!: RouterManager;
+export function App() {
+    const context = useContext(EnvironmentContext);
+    const routerManagerRef = useRef<RouterManager | null>(null);
 
-    static contextType = EnvironmentContext
+    useEffect(() => {
+        routerManagerRef.current = context.get(RouterManager);
+    }, [context]);
 
-    declare context: Environment
-
-    async componentDidMount() { 
-        this.routerManager = this.context.get(RouterManager);
+    if (!routerManagerRef.current) {
+        return null;
     }
 
-    override render() {
-        return (
-            this.routerManager.renderRouter()
-        );
-    }
+    return routerManagerRef.current.renderRouter();
 }
 ```
 
