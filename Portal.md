@@ -215,9 +215,11 @@ createLocaleManager() : LocaleManager {
 }
 ```
 
+Check the corresponding [Wiki](https://github.com/coolsamson7/novx/wiki/I18N)
+
 ## Translator
 
-The `Translator` is responsible to load i18n values:
+The `Translator` is responsible to load i18n values and to execute translations and interpolations:
 
 **Example**:
 
@@ -231,9 +233,11 @@ createTranslator(localeManager: LocaleManager) : Translator {
 }
 ```
 
+Check the corresponding [Wiki](https://github.com/coolsamson7/novx/wiki/I18N)
+
 ## Session Manager
 
-The session manager is responsible for the corresponding authentication mechanism and the organization of a session object
+The session manager is responsible for the corresponding authentication mechanism and the organization of a session object.
 
 **Example**:
 
@@ -242,6 +246,72 @@ The session manager is responsible for the corresponding authentication mechanis
   createSessionManager() : SessionManager<any,any> {
     return new SessionManager(new DummyAuthentication()); // just a dummy
   }
+```
+
+The session manager is based on a `Authentication` implementation that is responsible to create a `Session`.
+
+```ts
+/**
+ * A `Session` captures the data of a logged in user and corresponding technical information
+ * in the form of a ticket ( e.g. tokens, expire date, ... )
+ * @params U the user type
+ * @params T the ticket type
+ */
+export interface Session<U = any, T = any> {
+  user: U;
+  ticket: T;
+  expiry?: number;
+  locale?: string;
+
+  sessionLocals: Record<string,any>
+}
+
+/**
+ *  `Authentication` is responsible to establish and delete a user session.
+ * @param R any information requires to trigger the login
+ * @params U the user type
+ * @params T the ticket type
+ */
+export interface Authentication<R = any, U = any, T = any> {
+  /**
+   * setup the authentication and possibly restore a valid session.
+   */
+  start(): Promise<Session<U, T> | null>;
+
+  /**
+   * request a session
+   * @param request any request information.
+   * @returns a valid session
+   */
+  login(request: R): Promise<Session<U, T>>;
+
+  /**
+   * logout
+   */
+  logout(): Promise<void>;
+}
+```
+
+The `SessionManager` is responsible for the session state and is created given a `Authentication`. 
+After construction the async method `start()` needs to be called, that gives the authentication to startup and also to return any valid session object.
+
+It offers the methods:
+- `hasSession(): boolean`
+- `currentSession(): Session<U, T>`
+- `async openSession(request : R): Promise<Session<U, T>>` opens a session given request parameters
+- `async closeSession(): Promise<void>?` closes the active session
+
+Session can capture session locals with
+- `setSessionLocal(key: string, value: any)`
+- `getSessionLocal(key: string)` return a session local
+
+The session manager emits events that signal session changes via the observable `events$`. The corresponding type is
+
+```ts
+export interface SessionEvent<U=any,T=any> {
+    type: "opening" | "opened" | "closing" | "closed"
+    session: Session<U,T>
+}
 ```
 
 ## Deployment Manager
