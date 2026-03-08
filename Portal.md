@@ -314,6 +314,29 @@ export interface SessionEvent<U=any,T=any> {
 }
 ```
 
+### OIDCAuthentication
+
+The class `OIDCAuthentication` implements a OpenID Connect authentication and is constructed with the corresponding parameters
+
+**Example**: 
+
+```ts
+new OIDCAuthentication({
+       url: "http://localhost:8080",
+       realm: "service",
+       clientId: "service-browser"
+    }))
+````
+ 
+
+The corresponding interface for user information is available as `OIDCUser` with the sepcified properties.
+ 
+### Login Flow
+
+Both OIDC - will redirect to an external page - and SPA login - redirect to internal page -  flows are supported.
+The framework will distinguish the two possibilities by identifying a feature with the tag "login" which will serve as an automatic internal redirect (for example in the route guards for private routes ) 
+
+
 ## Deployment Manager
 
 The deployment manager is responsible to load a tailored ( merged ) configuration for the current session.
