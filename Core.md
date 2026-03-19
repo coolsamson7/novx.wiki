@@ -31,8 +31,8 @@ class Bar {
 
 Possible arguments of the annotation are:
 - `scope? string` defines the lifecycle of the instance. Supported scopes are "singleton", "request", "environment". The default is `singleton`
-- 'eager?: boolean' if `false` - or missing - , the instance will be created on demand, if `true` directly during the initialization of the containers.
-- 'module?: string` determines the mapping to modules. 
+- `eager?: boolean` if `false` - or missing - , the instance will be created on demand, if `true` directly during the initialization of the containers.
+- `module?: string` determines the mapping to modules. 
 
 We will come back to the scopes later.
 
@@ -96,7 +96,6 @@ class Foo{
     ...
   }
 }
-
 ```
 
 ## Parameters
@@ -209,7 +208,7 @@ When creating and injecting objects, a number of factors may be relevant:
 
 Since the loading of source is part of a `@onRunning` we cannot guarantee the exact order. The solutions is:
 
-````ts
+```ts
 @module({name: "config"})
 class ApplicationConfigModule extends AbstractModule {
   @create()
